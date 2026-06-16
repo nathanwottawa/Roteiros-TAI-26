@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Controle de Alunos</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<h1>Controle de Alunos</h1>
+
+<form id="formulario-cadastro">
+
+<input type="text" id="nome" placeholder="Nome">
+
+<input type="number" id="idade" placeholder="Idade">
+
+<button type="submit">
+Cadastrar via API
+</button>
+
+</form>
+
+<h2>Alunos cadastrados</h2>
+
+<ul id="lista-alunos"></ul>
+
+<script>
+
+const API_URL='/api/alunos';
+
+const listaAlunos=document.getElementById('lista-alunos');
+
+const formulario=document.getElementById('formulario-cadastro');
+
+const inputNome=document.getElementById('nome');
+
+const inputIdade=document.getElementById('idade');
+
+function carregarAlunos(){
+
+fetch(API_URL)
+
+.then(res=>res.json())
+
+.then(alunos=>{
+
+listaAlunos.innerHTML='';
+
+alunos.forEach(aluno=>{
+
+desenharAlunoNaTela(aluno);
+
+});
+
+});
+
+}
+
+function desenharAlunoNaTela(aluno){
+
+const li=document.createElement('li');
+
+li.id=`aluno-${aluno.id}`;
+
+li.innerHTML=`
+<strong>${aluno.nome}</strong>
+(${aluno.idade} anos)
+
+<button class="btn-deletar"
+onclick="deletarAluno(${aluno.id})">
+Deletar
+</button>
+`;
+
+listaAlunos.appendChild(li);
+
+}
+
+formulario.addEventListener('submit', function(e){
+
+e.preventDefault();
+
+const dados={
+
+nome:inputNome.value,
+
+idade:parseInt(inputIdade.value)
+
+};
+
+fetch(API_URL,{
+
+method:'POST',
+
+headers:{
+'Content-Type':'application/json'
+},
+
+body:JSON.stringify(dados)
+
+})
+
+.then(res=>res.json())
+
+.then(aluno=>{
+
+desenharAlunoNaTela(aluno);
+
+formulario.reset();
+
+});
+
+});
+
+function deletarAluno(id){
+
+fetch(`${API_URL}/${id}`,{
+
+method:'DELETE'
+
+})
+
+.then(response=>{
+
+if(response.ok){
+
+document.getElementById(
+`aluno-${id}`
+).remove();
+
+}
+
+});
+
+}
+
+window.addEventListener(
+'DOMContentLoaded',
+carregarAlunos
+);
+
+</script>
+
+</body>
+</html>
